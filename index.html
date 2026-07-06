@@ -586,7 +586,7 @@ function onRepaySubmit(e){
 /* ---------------- boot ---------------- */
 load();
 render();
-setInterval(()=>{ now = Date.now(); render(); }, 1000);
+setInterval(()=>{ now = Date.now(); if(!modal) render(); }, 1000);
 
 if("serviceWorker" in navigator){
   window.addEventListener("load", ()=>{
