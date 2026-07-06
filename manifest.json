@@ -1,0 +1,15 @@
+{
+  "name": "Ledger — Wealth & Loans",
+  "short_name": "Ledger",
+  "description": "Offline tracker for FDs, RDs, savings, and money lent or borrowed.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1F2EC",
+  "theme_color": "#1C2B24",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

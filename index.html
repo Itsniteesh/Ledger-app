@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ledger — Wealth & Loans</title>
+<meta name="theme-color" content="#1C2B24" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+  :root{
+    --bg:#F1F2EC; --ink:#1C2B24; --muted:#6B7269; --line:#D8D2C4;
+    --fd:#2F6F62; --rd:#B8892B; --sav:#3B5978; --lend:#3B6E8F; --borrow:#B0453F;
+    --card:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    -webkit-tap-highlight-color:transparent;
+    padding-bottom:40px;
+  }
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
+  .wrap{max-width:480px;margin:0 auto;padding:22px 16px 10px;}
+  h1{font-size:26px;letter-spacing:-0.01em;margin:0;}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);}
+  .sub{font-size:13px;color:var(--muted);margin:2px 0 18px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;position:relative;overflow:hidden;margin-bottom:14px;}
+  .stripe{position:absolute;top:0;left:0;width:4px;height:100%;}
+  .big{font-size:32px;font-weight:600;line-height:1;}
+  .neg{color:var(--borrow);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .chip{font-size:11px;padding:4px 8px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;gap:5px;}
+  .dot{width:6px;height:6px;border-radius:50%;}
+  .grid5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;}
+  .addbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;}
+  .addbtn:active{transform:scale(0.97);}
+  .icon{width:17px;height:17px;}
+  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin:22px 0 10px;}
+  .row-top{display:flex;justify-content:space-between;align-items:flex-start;}
+  .row-name{font-size:13px;font-weight:600;}
+  .row-meta{font-size:11px;color:var(--muted);margin-top:1px;}
+  .iconbtn{padding:6px;border-radius:6px;border:none;background:none;cursor:pointer;color:var(--muted);}
+  .iconbtn:hover{background:var(--bg);}
+  .valuewrap{margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;}
+  .value{font-size:20px;font-weight:600;}
+  .gain{font-size:11px;color:var(--muted);}
+  .badge{font-size:10px;text-transform:uppercase;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;}
+  .bar{height:4px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:10px;}
+  .bar>div{height:100%;}
+  .barmeta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
+  .empty{text-align:center;padding:44px 20px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.6);font-size:13px;color:var(--muted);}
+  .footnote{font-size:10px;color:#8A9088;text-align:center;margin-top:26px;line-height:1.6;padding:0 10px;}
+  .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,0.32);}
+  .sheet{position:relative;background:#fff;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:20px;max-height:88vh;overflow-y:auto;}
+  .sheet h2{font-size:18px;margin:0 0 14px;}
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:5px;}
+  .field input, .field select{width:100%;border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:14px;background:#fff;font-family:inherit;}
+  .tenurow{display:flex;gap:8px;}
+  .tenurow input{width:50%;}
+  .err{font-size:12px;color:#c0392b;margin-bottom:8px;}
+  .savebtn{width:100%;padding:11px;border:none;border-radius:8px;color:#fff;font-size:14px;cursor:pointer;margin-top:6px;}
+  .closebtn{padding:4px;border:none;background:none;cursor:pointer;color:var(--muted);}
+  .sheetheader{display:flex;justify-content:space-between;align-items:center;}
+  .replist{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
+  .repitem{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:3px 0;}
+  .miniadd{font-size:11px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;margin-top:8px;}
+  .toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;margin:0 auto;background:#c0392b;color:#fff;font-size:12px;padding:10px 14px;border-radius:8px;text-align:center;z-index:50;}
+  select{appearance:none;-webkit-appearance:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------------- constants ---------------- */
+const MS_PER_YEAR = 365.25*24*3600*1000;
+const STORAGE_KEY = "ledger_data_v1";
+
+const WEALTH_META = {
+  FD:{label:"Fixed Deposit", short:"FD", color:"var(--fd)"},
+  RD:{label:"Recurring Deposit", short:"RD", color:"var(--rd)"},
+  SAVINGS:{label:"Savings Account", short:"SAV", color:"var(--sav)"},
+};
+const LOAN_META = {
+  LEND:{label:"Money Lent", short:"Lent", color:"var(--lend)"},
+  BORROW:{label:"Money Borrowed", short:"Borrowed", color:"var(--borrow)"},
+};
+const FREQ_OPTIONS = [
+  {v:1,label:"Yearly"},{v:2,label:"Half-yearly"},{v:4,label:"Quarterly"},{v:12,label:"Monthly"},{v:365,label:"Daily"}
+];
+
+/* ---------------- icons (tiny inline svg strings) ---------------- */
+const ICONS = {
+  landmark:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>',
+  piggy:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1-3.2 2.5H10a5 5 0 0 0-5 5v.5H3v3h2v1a2 2 0 0 0 2 2h1v2h3v-2h4v2h3v-2.3c1.2-.7 2-2 2-3.5v-1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2c-.3-1.6-1.7-3.2-3-3.7z"></path><circle cx="16" cy="11" r=".5"></circle></svg>',
+  wallet:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>',
+  handOut:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8l4 4-4 4"></path><path d="M3 12h18"></path></svg>',
+  handIn:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l-4-4 4-4"></path><path d="M21 12H3"></path></svg>',
+  pencil:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>',
+  trash:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>',
+  check:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+  x:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
+  trend:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+};
+const WEALTH_ICON = {FD:ICONS.landmark, RD:ICONS.piggy, SAVINGS:ICONS.wallet};
+const LOAN_ICON = {LEND:ICONS.handOut, BORROW:ICONS.handIn};
+
+/* ---------------- state ---------------- */
+let state = { accounts: [], loans: [] };
+let now = Date.now();
+let modal = null; // {kind:'account'|'loan'|'repay', type, id}
+let confirmDelete = null; // {kind, id}
+let toast = null;
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ const parsed = JSON.parse(raw); state.accounts = parsed.accounts||[]; state.loans = parsed.loans||[]; }
+  }catch(e){ /* ignore corrupt data */ }
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast = "Could not save — storage may be full or disabled."; }
+}
+
+function formatMoney(num, showSign){
+  const sign = num < 0 ? "-" : (showSign && num > 0 ? "+" : "");
+  return sign + "₹" + Math.abs(num).toLocaleString("en-IN",{maximumFractionDigits:2,minimumFractionDigits:2});
+}
+function addMonths(dateStr, months){
+  const d = new Date(dateStr);
+  d.setMonth(d.getMonth()+months);
+  return d;
+}
+function fmtDate(d){
+  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
+}
+function compound(principal, ratePct, n, years, cap){
+  const y = Math.max(0, cap!==undefined ? Math.min(years,cap) : years);
+  return principal * Math.pow(1 + ratePct/100/n, n*y);
+}
+
+/* ---------------- calculations ---------------- */
+function computeAccount(acc, nowMs){
+  if(acc.type === "FD"){
+    const start = new Date(acc.startDate).getTime();
+    const tenureYears = acc.tenureMonths/12;
+    const maturityMs = start + tenureYears*MS_PER_YEAR;
+    const elapsedYears = (nowMs-start)/MS_PER_YEAR;
+    const current = compound(acc.principal, acc.rate, acc.compounding, elapsedYears, tenureYears);
+    const maturityValue = compound(acc.principal, acc.rate, acc.compounding, tenureYears, tenureYears);
+    const matured = nowMs >= maturityMs;
+    const progress = Math.min(1, Math.max(0, elapsedYears/tenureYears));
+    return {current: matured?maturityValue:current, base:acc.principal, maturityValue, maturityDate:new Date(maturityMs), matured, progress};
+  }
+  if(acc.type === "RD"){
+    const n = acc.compounding;
+    let total=0, deposited=0;
+    const tenureYears = acc.tenureMonths/12;
+    for(let k=0;k<acc.tenureMonths;k++){
+      const depDate = addMonths(acc.startDate,k).getTime();
+      if(depDate > nowMs) continue;
+      deposited += acc.monthlyDeposit;
+      const elapsedYears = (nowMs-depDate)/MS_PER_YEAR;
+      const capYears = tenureYears - k/12;
+      total += compound(acc.monthlyDeposit, acc.rate, n, elapsedYears, capYears);
+    }
+    const maturityMs = addMonths(acc.startDate, acc.tenureMonths).getTime();
+    let maturityValue=0;
+    for(let k=0;k<acc.tenureMonths;k++){ const capYears=tenureYears-k/12; maturityValue += compound(acc.monthlyDeposit, acc.rate, n, capYears, capYears); }
+    const matured = nowMs >= maturityMs;
+    const start = new Date(acc.startDate).getTime();
+    const progress = Math.min(1, Math.max(0, (nowMs-start)/(maturityMs-start)));
+    return {current: matured?maturityValue:total, base:deposited, maturityValue, maturityDate:new Date(maturityMs), matured, progress};
+  }
+  // SAVINGS
+  const asOf = new Date(acc.asOfDate).getTime();
+  const elapsedYears = Math.max(0,(nowMs-asOf)/MS_PER_YEAR);
+  const current = compound(acc.balance, acc.rate, acc.compounding, elapsedYears);
+  return {current, base:acc.balance, maturityValue:null, maturityDate:null, matured:false, progress:null};
+}
+
+function computeLoan(loan, nowMs){
+  const start = new Date(loan.startDate).getTime();
+  const yearsElapsed = Math.max(0,(nowMs-start)/MS_PER_YEAR);
+  let interest = 0;
+  if(loan.interestType === "simple"){
+    interest = loan.principal * (loan.rate/100) * yearsElapsed;
+  } else if(loan.interestType === "compound"){
+    interest = compound(loan.principal, loan.rate, loan.compounding||1, yearsElapsed) - loan.principal;
+  }
+  const totalOwed = loan.principal + interest;
+  const repaid = (loan.repayments||[]).reduce((s,r)=>s+r.amount,0);
+  const outstanding = Math.max(0, totalOwed - repaid);
+  const settled = totalOwed - repaid <= 0.005;
+  return {interest, totalOwed, repaid, outstanding, settled};
+}
+
+/* ---------------- actions ---------------- */
+function openAddAccount(type){ modal = {kind:"account", type, id:null}; render(); }
+function openEditAccount(acc){ modal = {kind:"account", type:acc.type, id:acc.id}; render(); }
+function openAddLoan(type){ modal = {kind:"loan", type, id:null}; render(); }
+function openEditLoan(loan){ modal = {kind:"loan", type:loan.type, id:loan.id}; render(); }
+function openRepay(loanId){ modal = {kind:"repay", id:loanId}; render(); }
+function closeModal(){ modal = null; render(); }
+
+function saveAccountForm(data, id){
+  if(id){ state.accounts = state.accounts.map(a=>a.id===id?{...data,id}:a); }
+  else { state.accounts.push({...data,id:uid()}); }
+  save(); closeModal();
+}
+function deleteAccount(id){ state.accounts = state.accounts.filter(a=>a.id!==id); save(); confirmDelete=null; render(); }
+
+function saveLoanForm(data, id){
+  if(id){ state.loans = state.loans.map(l=>l.id===id?{...data,id,repayments:l.repayments||[]}:l); }
+  else { state.loans.push({...data,id:uid(),repayments:[]}); }
+  save(); closeModal();
+}
+function deleteLoan(id){ state.loans = state.loans.filter(l=>l.id!==id); save(); confirmDelete=null; render(); }
+function addRepayment(loanId, amount, date){
+  state.loans = state.loans.map(l=> l.id===loanId ? {...l, repayments:[...(l.repayments||[]),{id:uid(),amount,date}]} : l);
+  save(); closeModal();
+}
+
+/* ---------------- render helpers ---------------- */
+function computeAll(){
+  const wealth = state.accounts.map(a=>({acc:a, ...computeAccount(a, now)}));
+  const loans = state.loans.map(l=>({loan:l, ...computeLoan(l, now)}));
+  return {wealth, loans};
+}
+
+function renderChip(color, labelText){
+  return `<div class="chip" style="color:${color}"><span class="dot" style="background:${color}"></span>${labelText}</div>`;
+}
+
+function renderWealthCard(c){
+  const meta = WEALTH_META[c.acc.type];
+  const gain = c.current - c.base;
+  return `
+  <div class="card">
+    <div class="stripe" style="background:${meta.color}"></div>
+    <div class="row-top">
+      <div style="display:flex;gap:8px;align-items:flex-start;">
+        <span style="color:${meta.color};margin-top:1px;">${WEALTH_ICON[c.acc.type]}</span>
+        <div>
+          <div class="row-name sans">${escapeHtml(c.acc.name)}</div>
+          <div class="row-meta sans">${meta.label} · ${c.acc.rate}% p.a.</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:2px;">
+        <button class="iconbtn" data-action="edit-account" data-id="${c.acc.id}">${ICONS.pencil}</button>
+        ${confirmDelete && confirmDelete.kind==='account' && confirmDelete.id===c.acc.id ? `
+          <button class="iconbtn" data-action="confirm-delete-account" data-id="${c.acc.id}" style="color:#c0392b">${ICONS.check}</button>
+          <button class="iconbtn" data-action="cancel-delete">${ICONS.x}</button>
+        ` : `<button class="iconbtn" data-action="ask-delete-account" data-id="${c.acc.id}">${ICONS.trash}</button>`}
+      </div>
+    </div>
+    <div class="valuewrap">
+      <div>
+        <div class="value mono">${formatMoney(c.current)}</div>
+        <div class="gain sans">${formatMoney(gain, true)} gained so far</div>
+      </div>
+      ${c.matured && c.acc.type!=="SAVINGS" ? `<span class="badge sans" style="background:${meta.color}1A;color:${meta.color}">Matured</span>` : ""}
+    </div>
+    ${c.progress!==null ? `
+      <div class="bar"><div style="width:${c.progress*100}%;background:${meta.color}"></div></div>
+      <div class="barmeta sans"><span>Matures ${fmtDate(c.maturityDate)}</span><span>${formatMoney(c.maturityValue)} at maturity</span></div>
+    ` : ""}
+  </div>`;
+}
+
+function renderLoanCard(c){
+  const meta = LOAN_META[c.loan.type];
+  const reps = c.loan.repayments||[];
+  return `
+  <div class="card">
+    <div class="stripe" style="background:${meta.color}"></div>
+    <div class="row-top">
+      <div style="display:flex;gap:8px;align-items:flex-start;">
+        <span style="color:${meta.color};margin-top:1px;">${LOAN_ICON[c.loan.type]}</span>
+        <div>
+          <div class="row-name sans">${escapeHtml(c.loan.person)}</div>
+          <div class="row-meta sans">${meta.label}${c.loan.interestType!=='none' ? ' · '+c.loan.rate+'% p.a.' : ' · no interest'}</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:2px;">
+        <button class="iconbtn" data-action="edit-loan" data-id="${c.loan.id}">${ICONS.pencil}</button>
+        ${confirmDelete && confirmDelete.kind==='loan' && confirmDelete.id===c.loan.id ? `
+          <button class="iconbtn" data-action="confirm-delete-loan" data-id="${c.loan.id}" style="color:#c0392b">${ICONS.check}</button>
+          <button class="iconbtn" data-action="cancel-delete">${ICONS.x}</button>
+        ` : `<button class="iconbtn" data-action="ask-delete-loan" data-id="${c.loan.id}">${ICONS.trash}</button>`}
+      </div>
+    </div>
+    <div class="valuewrap">
+      <div>
+        <div class="value mono" style="color:${c.settled?'var(--muted)':meta.color}">${formatMoney(c.outstanding)}</div>
+        <div class="gain sans">${c.settled ? "Settled in full" : "of "+formatMoney(c.totalOwed)+" owed"}</div>
+      </div>
+      ${c.settled ? `<span class="badge sans" style="background:#eee;color:var(--muted)">Settled</span>` : ""}
+    </div>
+    ${reps.length ? `
+      <div class="replist">
+        ${reps.map(r=>`<div class="repitem sans"><span>${fmtDate(new Date(r.date))}</span><span>${formatMoney(r.amount)}</span></div>`).join("")}
+      </div>
+    ` : ""}
+    ${!c.settled ? `<button class="miniadd sans" data-action="open-repay" data-id="${c.loan.id}">+ Add repayment</button>` : ""}
+  </div>`;
+}
+
+function escapeHtml(s){ const d=document.createElement("div"); d.innerText=s; return d.innerHTML; }
+
+function render(){
+  const {wealth, loans} = computeAll();
+  const wealthTotal = wealth.reduce((s,c)=>s+c.current,0);
+  const lentTotal = loans.filter(l=>l.loan.type==="LEND").reduce((s,c)=>s+c.outstanding,0);
+  const borrowedTotal = loans.filter(l=>l.loan.type==="BORROW").reduce((s,c)=>s+c.outstanding,0);
+  const netWorth = wealthTotal + lentTotal - borrowedTotal;
+
+  const byType = {};
+  wealth.forEach(c=>{ byType[c.acc.type] = (byType[c.acc.type]||0)+c.current; });
+
+  const app = document.getElementById("app");
+  app.innerHTML = `
+    <div class="wrap">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <h1>Ledger</h1>
+        <span class="eyebrow sans">offline</span>
+      </div>
+      <div class="sub sans">Wealth, lending, and what you owe — all in one place.</div>
+
+      <div class="card">
+        <div class="stripe" style="background:var(--rd)"></div>
+        <div class="eyebrow sans">Net worth</div>
+        <div class="big mono" style="${netWorth<0?'color:var(--borrow)':''}">${formatMoney(netWorth)}</div>
+        <div class="sans" style="display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--fd)">${ICONS.trend} updating live</div>
+        <div class="chips">
+          ${byType.FD ? renderChip("var(--fd)","FD · "+formatMoney(byType.FD)) : ""}
+          ${byType.RD ? renderChip("var(--rd)","RD · "+formatMoney(byType.RD)) : ""}
+          ${byType.SAVINGS ? renderChip("var(--sav)","SAV · "+formatMoney(byType.SAVINGS)) : ""}
+          ${lentTotal ? renderChip("var(--lend)","Lent · "+formatMoney(lentTotal)) : ""}
+          ${borrowedTotal ? renderChip("var(--borrow)","Owed · "+formatMoney(borrowedTotal)) : ""}
+        </div>
+      </div>
+
+      <div class="grid5">
+        <div class="addbtn" data-action="add-account" data-type="FD" style="color:var(--fd)">${ICONS.landmark}<span class="sans">FD</span></div>
+        <div class="addbtn" data-action="add-account" data-type="RD" style="color:var(--rd)">${ICONS.piggy}<span class="sans">RD</span></div>
+        <div class="addbtn" data-action="add-account" data-type="SAVINGS" style="color:var(--sav)">${ICONS.wallet}<span class="sans">Savings</span></div>
+      </div>
+      <div class="grid5" style="grid-template-columns:repeat(2,1fr);">
+        <div class="addbtn" data-action="add-loan" data-type="LEND" style="color:var(--lend)">${ICONS.handOut}<span class="sans">Money Lent</span></div>
+        <div class="addbtn" data-action="add-loan" data-type="BORROW" style="color:var(--borrow)">${ICONS.handIn}<span class="sans">Money Borrowed</span></div>
+      </div>
+
+      <div class="section-title sans">Accounts</div>
+      ${wealth.length===0 ? `<div class="empty sans">No FD, RD, or savings accounts yet. Add one above.</div>` :
+        wealth.slice().sort((a,b)=> new Date(a.acc.startDate||a.acc.asOfDate) - new Date(b.acc.startDate||b.acc.asOfDate)).map(renderWealthCard).join("")}
+
+      <div class="section-title sans">Lending &amp; Borrowing</div>
+      ${loans.length===0 ? `<div class="empty sans">Nothing tracked yet. Add money you've lent or borrowed above.</div>` :
+        loans.slice().sort((a,b)=> new Date(a.loan.startDate)-new Date(b.loan.startDate)).map(renderLoanCard).join("")}
+
+      <div class="footnote sans">
+        Estimates use standard interest formulas and update continuously. Actual amounts may differ slightly from real bank crediting or informal agreements.
+        All data stays on this device — nothing is uploaded anywhere.
+      </div>
+    </div>
+    ${modal ? renderModal() : ""}
+    ${toast ? `<div class="toast sans">${toast}</div>` : ""}
+  `;
+  attachModalHandlers();
+}
+
+/* ---------------- modal rendering ---------------- */
+function renderModal(){
+  if(modal.kind === "account") return renderAccountForm();
+  if(modal.kind === "loan") return renderLoanForm();
+  if(modal.kind === "repay") return renderRepayForm();
+  return "";
+}
+
+function renderAccountForm(){
+  const type = modal.type;
+  const existing = modal.id ? state.accounts.find(a=>a.id===modal.id) : null;
+  const meta = WEALTH_META[type];
+  const today = new Date().toISOString().slice(0,10);
+  const amountLabel = type==="RD" ? "Monthly deposit" : type==="SAVINGS" ? "Current balance" : "Principal amount";
+  const dateLabel = type==="SAVINGS" ? "Balance as of" : "Start date";
+  const amountVal = existing ? (existing.principal ?? existing.monthlyDeposit ?? existing.balance ?? "") : "";
+  const dateVal = existing ? (existing.startDate || existing.asOfDate) : today;
+  const years = existing ? Math.floor((existing.tenureMonths||0)/12) : 1;
+  const monthsV = existing ? (existing.tenureMonths||0)%12 : 0;
+  const compoundingVal = existing ? existing.compounding : 4;
+
+  return `
+  <div class="overlay"><div class="scrim" data-action="close-modal"></div>
+    <div class="sheet">
+      <div class="sheetheader"><h2 style="color:${meta.color}">${existing?"Edit":"Add"} ${meta.label}</h2>
+        <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
+      <form id="account-form">
+        <div class="field"><label>Account / bank name</label><input name="name" required value="${existing?escapeHtml(existing.name):""}" placeholder="e.g. HDFC Bank FD"/></div>
+        <div class="field"><label>${amountLabel}</label><input name="amount" type="number" step="0.01" required value="${amountVal}" class="mono" placeholder="₹"/></div>
+        <div class="field"><label>Interest rate (% per annum)</label><input name="rate" type="number" step="0.01" required value="${existing?existing.rate:""}" class="mono" placeholder="e.g. 7.1"/></div>
+        <div class="field"><label>${dateLabel}</label><input name="date" type="date" required value="${dateVal}"/></div>
+        ${type!=="SAVINGS" ? `
+        <div class="field"><label>Tenure</label>
+          <div class="tenurow">
+            <input name="years" type="number" min="0" value="${years}" class="mono" placeholder="Years"/>
+            <input name="months" type="number" min="0" max="11" value="${monthsV}" class="mono" placeholder="Months"/>
+          </div>
+        </div>` : ""}
+        <div class="field"><label>Compounding frequency</label>
+          <select name="compounding">${FREQ_OPTIONS.map(f=>`<option value="${f.v}" ${Number(compoundingVal)===f.v?"selected":""}>${f.label}</option>`).join("")}</select>
+        </div>
+        <div class="err sans" id="form-err"></div>
+        <button type="submit" class="savebtn sans" style="background:${meta.color}">${existing?"Save changes":"Add account"}</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+function renderLoanForm(){
+  const type = modal.type;
+  const existing = modal.id ? state.loans.find(l=>l.id===modal.id) : null;
+  const meta = LOAN_META[type];
+  const today = new Date().toISOString().slice(0,10);
+  const interestType = existing ? existing.interestType : "none";
+  return `
+  <div class="overlay"><div class="scrim" data-action="close-modal"></div>
+    <div class="sheet">
+      <div class="sheetheader"><h2 style="color:${meta.color}">${existing?"Edit":"Add"} ${meta.label}</h2>
+        <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
+      <form id="loan-form">
+        <div class="field"><label>${type==="LEND"?"Who did you lend to":"Who did you borrow from"}</label>
+          <input name="person" required value="${existing?escapeHtml(existing.person):""}" placeholder="e.g. Rahul"/></div>
+        <div class="field"><label>Amount</label><input name="amount" type="number" step="0.01" required value="${existing?existing.principal:""}" class="mono" placeholder="₹"/></div>
+        <div class="field"><label>Date</label><input name="date" type="date" required value="${existing?existing.startDate:today}"/></div>
+        <div class="field"><label>Interest</label>
+          <select name="interestType" id="interest-type-select">
+            <option value="none" ${interestType==="none"?"selected":""}>No interest</option>
+            <option value="simple" ${interestType==="simple"?"selected":""}>Simple interest</option>
+            <option value="compound" ${interestType==="compound"?"selected":""}>Compound interest</option>
+          </select>
+        </div>
+        <div id="rate-fields" style="${interestType==='none'?'display:none;':''}">
+          <div class="field"><label>Interest rate (% per annum)</label><input name="rate" type="number" step="0.01" value="${existing?existing.rate:""}" class="mono" placeholder="e.g. 6"/></div>
+          <div class="field" id="compounding-field" style="${interestType!=='compound'?'display:none;':''}">
+            <label>Compounding frequency</label>
+            <select name="compounding">${FREQ_OPTIONS.map(f=>`<option value="${f.v}" ${existing&&Number(existing.compounding)===f.v?"selected":""}>${f.label}</option>`).join("")}</select>
+          </div>
+        </div>
+        <div class="field"><label>Notes (optional)</label><input name="notes" value="${existing&&existing.notes?escapeHtml(existing.notes):""}" placeholder="e.g. for medical expense"/></div>
+        <div class="err sans" id="form-err"></div>
+        <button type="submit" class="savebtn sans" style="background:${meta.color}">${existing?"Save changes":"Add"}</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+function renderRepayForm(){
+  const loan = state.loans.find(l=>l.id===modal.id);
+  const meta = LOAN_META[loan.type];
+  const today = new Date().toISOString().slice(0,10);
+  return `
+  <div class="overlay"><div class="scrim" data-action="close-modal"></div>
+    <div class="sheet">
+      <div class="sheetheader"><h2 style="color:${meta.color}">Add repayment</h2>
+        <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
+      <div class="sub sans" style="margin-bottom:14px;">${loan.type==="LEND"?"Record what "+escapeHtml(loan.person)+" paid back to you.":"Record what you paid back to "+escapeHtml(loan.person)+"."}</div>
+      <form id="repay-form">
+        <div class="field"><label>Amount</label><input name="amount" type="number" step="0.01" required class="mono" placeholder="₹"/></div>
+        <div class="field"><label>Date</label><input name="date" type="date" required value="${today}"/></div>
+        <div class="err sans" id="form-err"></div>
+        <button type="submit" class="savebtn sans" style="background:${meta.color}">Add repayment</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+/* ---------------- event delegation ---------------- */
+function attachModalHandlers(){
+  document.querySelectorAll("[data-action]").forEach(el=>{
+    el.addEventListener("click", onAction);
+  });
+  const accForm = document.getElementById("account-form");
+  if(accForm) accForm.addEventListener("submit", onAccountSubmit);
+  const loanForm = document.getElementById("loan-form");
+  if(loanForm){
+    loanForm.addEventListener("submit", onLoanSubmit);
+    const sel = document.getElementById("interest-type-select");
+    sel.addEventListener("change", ()=>{
+      document.getElementById("rate-fields").style.display = sel.value==="none" ? "none" : "";
+      document.getElementById("compounding-field").style.display = sel.value==="compound" ? "" : "none";
+    });
+  }
+  const repayForm = document.getElementById("repay-form");
+  if(repayForm) repayForm.addEventListener("submit", onRepaySubmit);
+}
+
+function onAction(e){
+  const el = e.currentTarget;
+  const action = el.getAttribute("data-action");
+  const id = el.getAttribute("data-id");
+  const type = el.getAttribute("data-type");
+  if(action==="add-account") openAddAccount(type);
+  else if(action==="edit-account") openEditAccount(state.accounts.find(a=>a.id===id));
+  else if(action==="ask-delete-account"){ confirmDelete={kind:"account",id}; render(); }
+  else if(action==="confirm-delete-account") deleteAccount(id);
+  else if(action==="add-loan") openAddLoan(type);
+  else if(action==="edit-loan") openEditLoan(state.loans.find(l=>l.id===id));
+  else if(action==="ask-delete-loan"){ confirmDelete={kind:"loan",id}; render(); }
+  else if(action==="confirm-delete-loan") deleteLoan(id);
+  else if(action==="cancel-delete"){ confirmDelete=null; render(); }
+  else if(action==="open-repay") openRepay(id);
+  else if(action==="close-modal") closeModal();
+}
+
+function onAccountSubmit(e){
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const name = (f.get("name")||"").trim();
+  const amount = parseFloat(f.get("amount"));
+  const rate = parseFloat(f.get("rate"));
+  const date = f.get("date");
+  const compounding = Number(f.get("compounding"));
+  const errEl = document.getElementById("form-err");
+  if(!name){ errEl.textContent="Give this account a name."; return; }
+  if(!amount || amount<=0){ errEl.textContent="Enter a valid amount."; return; }
+  if(!rate || rate<=0){ errEl.textContent="Enter a valid interest rate."; return; }
+  if(!date){ errEl.textContent="Pick a date."; return; }
+  const type = modal.type;
+  let data;
+  if(type==="SAVINGS"){
+    data = {type, name, balance:amount, rate, asOfDate:date, compounding};
+  } else {
+    const years = parseInt(f.get("years")||0);
+    const months = parseInt(f.get("months")||0);
+    const tenureMonths = years*12+months;
+    if(tenureMonths<=0){ errEl.textContent="Tenure must be more than 0."; return; }
+    data = {type, name, [type==="RD"?"monthlyDeposit":"principal"]:amount, rate, startDate:date, tenureMonths, compounding};
+  }
+  saveAccountForm(data, modal.id);
+}
+
+function onLoanSubmit(e){
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const person = (f.get("person")||"").trim();
+  const amount = parseFloat(f.get("amount"));
+  const date = f.get("date");
+  const interestType = f.get("interestType");
+  const rate = parseFloat(f.get("rate")||0);
+  const compounding = Number(f.get("compounding")||1);
+  const notes = (f.get("notes")||"").trim();
+  const errEl = document.getElementById("form-err");
+  if(!person){ errEl.textContent="Enter a name."; return; }
+  if(!amount || amount<=0){ errEl.textContent="Enter a valid amount."; return; }
+  if(!date){ errEl.textContent="Pick a date."; return; }
+  if(interestType!=="none" && (!rate || rate<=0)){ errEl.textContent="Enter a valid interest rate, or choose no interest."; return; }
+  const data = {type:modal.type, person, principal:amount, startDate:date, interestType, rate: interestType==="none"?0:rate, compounding, notes};
+  saveLoanForm(data, modal.id);
+}
+
+function onRepaySubmit(e){
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const amount = parseFloat(f.get("amount"));
+  const date = f.get("date");
+  const errEl = document.getElementById("form-err");
+  if(!amount || amount<=0){ errEl.textContent="Enter a valid amount."; return; }
+  if(!date){ errEl.textContent="Pick a date."; return; }
+  addRepayment(modal.id, amount, date);
+}
+
+/* ---------------- boot ---------------- */
+load();
+render();
+setInterval(()=>{ now = Date.now(); render(); }, 1000);
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
