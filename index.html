@@ -3,106 +3,147 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Ledger — Wealth & Loans</title>
-<meta name="theme-color" content="#1C2B24" />
+<title>My Wealth</title>
+<meta name="theme-color" content="#17A863" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" href="./icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="./icon.svg" />
+<link rel="icon" href="./icon-192.png" type="image/png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <style>
   :root{
-    --bg:#F1F2EC; --ink:#1C2B24; --muted:#6B7269; --line:#D8D2C4;
-    --fd:#2F6F62; --rd:#B8892B; --sav:#3B5978; --lend:#3B6E8F; --borrow:#B0453F;
-    --card:#FFFFFF;
+    --bg:#F3FBF6; --card:#FFFFFF; --ink:#101314; --muted:#8A9690; --line:#E7F1EA;
+    --accent:#17A863; --accent-soft:#17A86314; --danger:#DC2626; --danger-tint:#DC262614;
+    --shadow: 0 2px 14px rgba(16,19,20,0.06);
+  }
+  [data-theme="dark"]{
+    --bg:#0A0F0C; --card:#141B16; --ink:#F3F7F4; --muted:#8B978F; --line:#20291F;
+    --accent:#22C56E; --accent-soft:#22C56E22; --danger:#F87171; --danger-tint:#F8717122;
+    --shadow: 0 2px 14px rgba(0,0,0,0.35);
   }
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
     background:var(--bg); color:var(--ink); min-height:100vh;
-    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     -webkit-tap-highlight-color:transparent;
     padding-bottom:40px;
+    transition:background .2s ease, color .2s ease;
   }
-  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;}
-  .wrap{max-width:480px;margin:0 auto;padding:22px 16px 10px;}
-  h1{font-size:26px;letter-spacing:-0.01em;margin:0;}
-  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--muted);}
+  .sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  .mono{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;font-weight:800;}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px 10px;}
+  .headrow{display:flex;justify-content:space-between;align-items:center;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand img{width:34px;height:34px;border-radius:10px;display:block;}
+  h1{font-size:22px;font-weight:800;letter-spacing:-0.02em;margin:0;}
+  .headicons{display:flex;gap:4px;}
+  .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);font-weight:700;}
   .sub{font-size:13px;color:var(--muted);margin:2px 0 18px;}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;position:relative;overflow:hidden;margin-bottom:14px;}
-  .stripe{position:absolute;top:0;left:0;width:4px;height:100%;}
-  .big{font-size:32px;font-weight:600;line-height:1;}
-  .neg{color:var(--borrow);}
+  .card{background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:20px;padding:20px;position:relative;overflow:hidden;margin-bottom:14px;}
+  .stripe{display:none;}
+  .big{font-size:36px;font-weight:800;line-height:1;color:var(--accent);letter-spacing:-0.02em;}
+  .big.neg{color:var(--danger);}
+  .heroword{color:var(--accent);}
   .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
-  .chip{font-size:11px;padding:4px 8px;border-radius:20px;border:1px solid var(--line);display:flex;align-items:center;gap:5px;}
+  .chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;background:var(--bg);display:flex;align-items:center;gap:5px;color:var(--ink);}
   .dot{width:6px;height:6px;border-radius:50%;}
-  .grid5{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;}
-  .addbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:12px;cursor:pointer;}
+  .statrow{display:flex;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);}
+  .statitem{flex:1;text-align:left;}
+  .statnum{font-size:17px;font-weight:800;letter-spacing:-0.01em;}
+  .statlabel{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-top:2px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px;}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:8px;}
+  .addbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 4px;border-radius:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);font-size:11px;font-weight:700;cursor:pointer;color:var(--ink);}
   .addbtn:active{transform:scale(0.97);}
+  .addbtn .badgeicon{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent);}
+  .addbtn.danger .badgeicon{background:var(--danger-tint);color:var(--danger);}
   .icon{width:17px;height:17px;}
-  .section-title{font-size:13px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin:22px 0 10px;}
+  .iconsm{width:15px;height:15px;}
+  .section-title{font-size:15px;font-weight:800;letter-spacing:-0.01em;color:var(--ink);margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center;}
+  .tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:2px;}
+  .tab{font-size:10px;font-weight:700;padding:5px 11px;border-radius:20px;border:none;background:none;cursor:pointer;color:var(--muted);font-family:inherit;text-transform:uppercase;letter-spacing:0.04em;}
+  .tab.active{background:var(--ink);color:var(--bg);}
+  .bankhead{font-size:11px;color:var(--muted);margin:16px 0 6px;display:flex;justify-content:space-between;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;}
   .row-top{display:flex;justify-content:space-between;align-items:flex-start;}
-  .row-name{font-size:13px;font-weight:600;}
-  .row-meta{font-size:11px;color:var(--muted);margin-top:1px;}
-  .iconbtn{padding:6px;border-radius:6px;border:none;background:none;cursor:pointer;color:var(--muted);}
+  .iconbadge{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--accent);color:#fff;}
+  .iconbadge.danger{background:var(--danger);}
+  .iconbadge .icon{width:20px;height:20px;}
+  .row-name{font-size:14px;font-weight:800;letter-spacing:-0.01em;}
+  .row-meta{font-size:11px;color:var(--muted);margin-top:1px;font-weight:600;}
+  .iconbtn{padding:6px;border-radius:8px;border:none;background:none;cursor:pointer;color:var(--muted);}
   .iconbtn:hover{background:var(--bg);}
-  .valuewrap{margin-top:12px;display:flex;justify-content:space-between;align-items:flex-end;}
-  .value{font-size:20px;font-weight:600;}
-  .gain{font-size:11px;color:var(--muted);}
-  .badge{font-size:10px;text-transform:uppercase;letter-spacing:0.04em;padding:3px 8px;border-radius:20px;}
-  .bar{height:4px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:10px;}
-  .bar>div{height:100%;}
-  .barmeta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;}
-  .empty{text-align:center;padding:44px 20px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,0.6);font-size:13px;color:var(--muted);}
-  .footnote{font-size:10px;color:#8A9088;text-align:center;margin-top:26px;line-height:1.6;padding:0 10px;}
+  .valuewrap{margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;}
+  .value{font-size:23px;font-weight:800;letter-spacing:-0.02em;}
+  .gain{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+  .badge{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.03em;padding:4px 9px;border-radius:20px;}
+  .bar{height:6px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:12px;}
+  .bar>div{height:100%;background:var(--accent);border-radius:6px;}
+  .barmeta{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px;font-weight:600;}
+  .principalrow{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:600;}
+  .principalrow b{color:var(--ink);font-weight:800;}
+  .empty{text-align:center;padding:44px 20px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:13px;color:var(--muted);font-weight:600;}
+  .footnote{font-size:10px;color:var(--muted);text-align:center;margin-top:26px;line-height:1.6;padding:0 10px;}
   .overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;}
-  .scrim{position:absolute;inset:0;background:rgba(0,0,0,0.32);}
-  .sheet{position:relative;background:#fff;width:100%;max-width:480px;border-radius:14px 14px 0 0;padding:20px;max-height:88vh;overflow-y:auto;}
-  .sheet h2{font-size:18px;margin:0 0 14px;}
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,0.4);}
+  .sheet{position:relative;background:var(--card);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:22px;max-height:88vh;overflow-y:auto;color:var(--ink);}
+  .sheet h2{font-size:19px;font-weight:800;margin:0 0 14px;letter-spacing:-0.01em;}
   .field{margin-bottom:12px;}
-  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:5px;}
-  .field input, .field select{width:100%;border:1px solid var(--line);border-radius:6px;padding:9px 10px;font-size:14px;background:#fff;font-family:inherit;}
+  .field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:5px;}
+  .field input, .field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px;font-weight:600;background:var(--bg);color:var(--ink);font-family:inherit;}
   .tenurow{display:flex;gap:8px;}
   .tenurow input{width:50%;}
-  .err{font-size:12px;color:#c0392b;margin-bottom:8px;}
-  .savebtn{width:100%;padding:11px;border:none;border-radius:8px;color:#fff;font-size:14px;cursor:pointer;margin-top:6px;}
+  .err{font-size:12px;color:var(--danger);margin-bottom:8px;font-weight:600;}
+  .savebtn{width:100%;padding:13px;border:none;border-radius:14px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;background:var(--accent);}
   .closebtn{padding:4px;border:none;background:none;cursor:pointer;color:var(--muted);}
   .sheetheader{display:flex;justify-content:space-between;align-items:center;}
   .replist{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;}
-  .repitem{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:3px 0;}
-  .miniadd{font-size:11px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 8px;cursor:pointer;margin-top:8px;}
-  .toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;margin:0 auto;background:#c0392b;color:#fff;font-size:12px;padding:10px 14px;border-radius:8px;text-align:center;z-index:50;}
+  .repitem{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:3px 0;font-weight:600;}
+  .miniadd{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:none;border-radius:10px;padding:6px 10px;cursor:pointer;margin-top:10px;font-family:inherit;}
+  .toast{position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;margin:0 auto;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:11px 14px;border-radius:14px;text-align:center;z-index:50;}
   select{appearance:none;-webkit-appearance:none;}
+  .backupsec{border-top:1px solid var(--line);margin-top:16px;padding-top:16px;}
+  .backupsec:first-child{border-top:none;margin-top:0;padding-top:0;}
+  .backuprow{display:flex;gap:8px;margin-top:10px;}
+  .btn2{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+  .btn2.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .helptext{font-size:11px;color:var(--muted);line-height:1.5;font-weight:600;}
+  .filesummary{font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;font-weight:600;}
 </style>
 </head>
-<body>
+<body data-theme="light">
 <div id="app"></div>
 
 <script>
 /* ---------------- constants ---------------- */
 const MS_PER_YEAR = 365.25*24*3600*1000;
-const STORAGE_KEY = "ledger_data_v1";
+const STORAGE_KEY = "my_wealth_data_v2";
+const THEME_KEY = "my_wealth_theme";
+const GROUP_KEY = "my_wealth_group_mode";
+const FILTER_KEY = "my_wealth_filters";
+const APP_NAME = "My Wealth";
 
 const WEALTH_META = {
-  FD:{label:"Fixed Deposit", short:"FD", color:"var(--fd)"},
-  RD:{label:"Recurring Deposit", short:"RD", color:"var(--rd)"},
-  SAVINGS:{label:"Savings Account", short:"SAV", color:"var(--sav)"},
+  FD:{label:"Fixed Deposit", short:"FD", bankLabel:"Bank / Institution", amountLabel:"Principal amount", dateLabel:"Start date"},
+  RD:{label:"Recurring Deposit", short:"RD", bankLabel:"Bank / Institution", amountLabel:"Monthly deposit", dateLabel:"Start date"},
+  SAVINGS:{label:"Savings Account", short:"SAV", bankLabel:"Bank / Institution", amountLabel:"Current balance", dateLabel:"Balance as of"},
+  OTHER:{label:"Other Asset", short:"Other", bankLabel:"Held at / Platform", amountLabel:"Current value", dateLabel:"Value as of"},
 };
 const LOAN_META = {
-  LEND:{label:"Money Lent", short:"Lent", color:"var(--lend)"},
-  BORROW:{label:"Money Borrowed", short:"Borrowed", color:"var(--borrow)"},
+  LEND:{label:"Lending", short:"Lending"},
+  BORROW:{label:"Borrowing", short:"Borrowing"},
 };
 const FREQ_OPTIONS = [
   {v:1,label:"Yearly"},{v:2,label:"Half-yearly"},{v:4,label:"Quarterly"},{v:12,label:"Monthly"},{v:365,label:"Daily"}
 ];
 
-/* ---------------- icons (tiny inline svg strings) ---------------- */
+/* ---------------- icons ---------------- */
 const ICONS = {
   landmark:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>',
   piggy:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1-3.2 2.5H10a5 5 0 0 0-5 5v.5H3v3h2v1a2 2 0 0 0 2 2h1v2h3v-2h4v2h3v-2.3c1.2-.7 2-2 2-3.5v-1a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2c-.3-1.6-1.7-3.2-3-3.7z"></path><circle cx="16" cy="11" r=".5"></circle></svg>',
   wallet:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path></svg>',
+  box:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"></path><path d="M3.3 7 12 12l8.7-5"></path><path d="M12 22V12"></path></svg>',
   handOut:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8l4 4-4 4"></path><path d="M3 12h18"></path></svg>',
   handIn:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l-4-4 4-4"></path><path d="M21 12H3"></path></svg>',
   pencil:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>',
@@ -110,16 +151,27 @@ const ICONS = {
   check:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>',
   x:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>',
   trend:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="13" height="13"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>',
+  sun:'<svg class="iconsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>',
+  moon:'<svg class="iconsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"></path></svg>',
+  cloud:'<svg class="iconsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z"></path></svg>',
+  download:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>',
+  share:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"></line><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"></line></svg>',
+  upload:'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>',
+  filter:'<svg class="iconsm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>',
 };
-const WEALTH_ICON = {FD:ICONS.landmark, RD:ICONS.piggy, SAVINGS:ICONS.wallet};
+const WEALTH_ICON = {FD:ICONS.landmark, RD:ICONS.piggy, SAVINGS:ICONS.wallet, OTHER:ICONS.box};
 const LOAN_ICON = {LEND:ICONS.handOut, BORROW:ICONS.handIn};
 
 /* ---------------- state ---------------- */
 let state = { accounts: [], loans: [] };
 let now = Date.now();
-let modal = null; // {kind:'account'|'loan'|'repay', type, id}
-let confirmDelete = null; // {kind, id}
+let modal = null; // {kind:'account'|'loan'|'repay'|'backup', type, id}
+let confirmDelete = null;
 let toast = null;
+let groupMode = "type"; // 'type' | 'bank'
+let filterState = { type: "ALL", bank: "ALL" };
+let importPreview = null; // parsed data waiting for confirm
+let importError = null;
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 
@@ -127,29 +179,45 @@ function load(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
     if(raw){ const parsed = JSON.parse(raw); state.accounts = parsed.accounts||[]; state.loans = parsed.loans||[]; }
+    else{
+      // migrate from older "Ledger" data if present
+      const old = localStorage.getItem("ledger_data_v1");
+      if(old){ const parsed = JSON.parse(old); state.accounts = (parsed.accounts||[]).map(a=>({...a, bank:a.bank||a.name||"Unspecified"})); state.loans = parsed.loans||[]; }
+    }
   }catch(e){ /* ignore corrupt data */ }
+  try{ const t = localStorage.getItem(THEME_KEY); if(t) document.body.setAttribute("data-theme", t); }catch(e){}
+  try{ const g = localStorage.getItem(GROUP_KEY); if(g) groupMode = g; }catch(e){}
+  try{ const f = localStorage.getItem(FILTER_KEY); if(f) filterState = JSON.parse(f); }catch(e){}
 }
 function save(){
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   catch(e){ toast = "Could not save — storage may be full or disabled."; }
 }
+function toggleTheme(){
+  const cur = document.body.getAttribute("data-theme");
+  const next = cur === "dark" ? "light" : "dark";
+  document.body.setAttribute("data-theme", next);
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+  render();
+}
+function setGroupMode(m){ groupMode = m; try{ localStorage.setItem(GROUP_KEY, m); }catch(e){} render(); }
+function saveFilterState(){ try{ localStorage.setItem(FILTER_KEY, JSON.stringify(filterState)); }catch(e){} }
+function setFilterType(t){ filterState.type = t; saveFilterState(); render(); }
+function setFilterBank(b){ filterState.bank = b; saveFilterState(); render(); }
+function clearFilters(){ filterState = {type:"ALL", bank:"ALL"}; saveFilterState(); render(); }
+function filtersActive(){ return filterState.type!=="ALL" || filterState.bank!=="ALL"; }
 
 function formatMoney(num, showSign){
   const sign = num < 0 ? "-" : (showSign && num > 0 ? "+" : "");
   return sign + "₹" + Math.abs(num).toLocaleString("en-IN",{maximumFractionDigits:2,minimumFractionDigits:2});
 }
-function addMonths(dateStr, months){
-  const d = new Date(dateStr);
-  d.setMonth(d.getMonth()+months);
-  return d;
-}
-function fmtDate(d){
-  return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
-}
+function addMonths(dateStr, months){ const d = new Date(dateStr); d.setMonth(d.getMonth()+months); return d; }
+function fmtDate(d){ return d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}); }
 function compound(principal, ratePct, n, years, cap){
   const y = Math.max(0, cap!==undefined ? Math.min(years,cap) : years);
   return principal * Math.pow(1 + ratePct/100/n, n*y);
 }
+function escapeHtml(s){ const d=document.createElement("div"); d.innerText=s==null?"":s; return d.innerHTML; }
 
 /* ---------------- calculations ---------------- */
 function computeAccount(acc, nowMs){
@@ -184,10 +252,10 @@ function computeAccount(acc, nowMs){
     const progress = Math.min(1, Math.max(0, (nowMs-start)/(maturityMs-start)));
     return {current: matured?maturityValue:total, base:deposited, maturityValue, maturityDate:new Date(maturityMs), matured, progress};
   }
-  // SAVINGS
+  // SAVINGS or OTHER
   const asOf = new Date(acc.asOfDate).getTime();
   const elapsedYears = Math.max(0,(nowMs-asOf)/MS_PER_YEAR);
-  const current = compound(acc.balance, acc.rate, acc.compounding, elapsedYears);
+  const current = compound(acc.balance, acc.rate||0, acc.compounding||1, elapsedYears);
   return {current, base:acc.balance, maturityValue:null, maturityDate:null, matured:false, progress:null};
 }
 
@@ -195,11 +263,8 @@ function computeLoan(loan, nowMs){
   const start = new Date(loan.startDate).getTime();
   const yearsElapsed = Math.max(0,(nowMs-start)/MS_PER_YEAR);
   let interest = 0;
-  if(loan.interestType === "simple"){
-    interest = loan.principal * (loan.rate/100) * yearsElapsed;
-  } else if(loan.interestType === "compound"){
-    interest = compound(loan.principal, loan.rate, loan.compounding||1, yearsElapsed) - loan.principal;
-  }
+  if(loan.interestType === "simple"){ interest = loan.principal * (loan.rate/100) * yearsElapsed; }
+  else if(loan.interestType === "compound"){ interest = compound(loan.principal, loan.rate, loan.compounding||1, yearsElapsed) - loan.principal; }
   const totalOwed = loan.principal + interest;
   const repaid = (loan.repayments||[]).reduce((s,r)=>s+r.amount,0);
   const outstanding = Math.max(0, totalOwed - repaid);
@@ -213,6 +278,7 @@ function openEditAccount(acc){ modal = {kind:"account", type:acc.type, id:acc.id
 function openAddLoan(type){ modal = {kind:"loan", type, id:null}; render(); }
 function openEditLoan(loan){ modal = {kind:"loan", type:loan.type, id:loan.id}; render(); }
 function openRepay(loanId){ modal = {kind:"repay", id:loanId}; render(); }
+function openBackup(){ importPreview=null; importError=null; modal = {kind:"backup"}; render(); }
 function closeModal(){ modal = null; render(); }
 
 function saveAccountForm(data, id){
@@ -233,15 +299,76 @@ function addRepayment(loanId, amount, date){
   save(); closeModal();
 }
 
+/* ---------------- backup / restore ---------------- */
+function buildExportBlob(){
+  const payload = { app: APP_NAME, version: 2, exportedAt: new Date().toISOString(), accounts: state.accounts, loans: state.loans };
+  return new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+}
+function backupFilename(){
+  const d = new Date();
+  const pad = n => String(n).padStart(2,"0");
+  return `my-wealth-backup-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+}
+function downloadBackup(){
+  const blob = buildExportBlob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = backupFilename();
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+  toast = "Backup file downloaded.";
+  render();
+}
+async function shareBackup(){
+  const blob = buildExportBlob();
+  const file = new File([blob], backupFilename(), {type:"application/json"});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"My Wealth backup", text:"My Wealth data backup"});
+    } else {
+      downloadBackup();
+      toast = "Sharing isn't supported here — file downloaded instead. Attach it to an email manually.";
+      render();
+    }
+  }catch(e){ /* user cancelled share sheet — no-op */ }
+}
+function handleImportFile(file){
+  importError = null; importPreview = null;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const parsed = JSON.parse(reader.result);
+      if(!parsed || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.loans)) throw new Error("bad shape");
+      importPreview = parsed;
+    }catch(e){ importError = "This doesn't look like a valid My Wealth backup file."; }
+    render();
+  };
+  reader.onerror = () => { importError = "Could not read that file."; render(); };
+  reader.readAsText(file);
+}
+function confirmImport(mode){
+  if(!importPreview) return;
+  if(mode === "replace"){
+    state.accounts = importPreview.accounts;
+    state.loans = importPreview.loans;
+  } else {
+    state.accounts = [...state.accounts, ...importPreview.accounts.map(a=>({...a,id:uid()}))];
+    state.loans = [...state.loans, ...importPreview.loans.map(l=>({...l,id:uid()}))];
+  }
+  save();
+  importPreview = null;
+  toast = "Backup restored.";
+  closeModal();
+}
+
 /* ---------------- render helpers ---------------- */
 function computeAll(){
   const wealth = state.accounts.map(a=>({acc:a, ...computeAccount(a, now)}));
   const loans = state.loans.map(l=>({loan:l, ...computeLoan(l, now)}));
   return {wealth, loans};
 }
-
 function renderChip(color, labelText){
-  return `<div class="chip" style="color:${color}"><span class="dot" style="background:${color}"></span>${labelText}</div>`;
+  return `<div class="chip"><span class="dot" style="background:${color}"></span>${labelText}</div>`;
 }
 
 function renderWealthCard(c){
@@ -249,19 +376,18 @@ function renderWealthCard(c){
   const gain = c.current - c.base;
   return `
   <div class="card">
-    <div class="stripe" style="background:${meta.color}"></div>
     <div class="row-top">
-      <div style="display:flex;gap:8px;align-items:flex-start;">
-        <span style="color:${meta.color};margin-top:1px;">${WEALTH_ICON[c.acc.type]}</span>
+      <div style="display:flex;gap:11px;align-items:flex-start;">
+        <span class="iconbadge">${WEALTH_ICON[c.acc.type]}</span>
         <div>
           <div class="row-name sans">${escapeHtml(c.acc.name)}</div>
-          <div class="row-meta sans">${meta.label} · ${c.acc.rate}% p.a.</div>
+          <div class="row-meta sans">${escapeHtml(c.acc.bank)} · ${meta.label}${c.acc.rate?" · "+c.acc.rate+"% p.a.":""}</div>
         </div>
       </div>
       <div style="display:flex;gap:2px;">
         <button class="iconbtn" data-action="edit-account" data-id="${c.acc.id}">${ICONS.pencil}</button>
         ${confirmDelete && confirmDelete.kind==='account' && confirmDelete.id===c.acc.id ? `
-          <button class="iconbtn" data-action="confirm-delete-account" data-id="${c.acc.id}" style="color:#c0392b">${ICONS.check}</button>
+          <button class="iconbtn" data-action="confirm-delete-account" data-id="${c.acc.id}" style="color:var(--danger)">${ICONS.check}</button>
           <button class="iconbtn" data-action="cancel-delete">${ICONS.x}</button>
         ` : `<button class="iconbtn" data-action="ask-delete-account" data-id="${c.acc.id}">${ICONS.trash}</button>`}
       </div>
@@ -269,12 +395,16 @@ function renderWealthCard(c){
     <div class="valuewrap">
       <div>
         <div class="value mono">${formatMoney(c.current)}</div>
-        <div class="gain sans">${formatMoney(gain, true)} gained so far</div>
+        <div class="gain sans">current value</div>
       </div>
-      ${c.matured && c.acc.type!=="SAVINGS" ? `<span class="badge sans" style="background:${meta.color}1A;color:${meta.color}">Matured</span>` : ""}
+      ${c.matured && c.acc.type!=="SAVINGS" && c.acc.type!=="OTHER" ? `<span class="badge sans" style="background:var(--accent);color:#fff">Matured</span>` : ""}
+    </div>
+    <div class="principalrow sans">
+      <span>Principal <b>${formatMoney(c.base)}</b></span>
+      <span style="color:var(--accent);font-weight:800;">${formatMoney(gain, true)} interest</span>
     </div>
     ${c.progress!==null ? `
-      <div class="bar"><div style="width:${c.progress*100}%;background:${meta.color}"></div></div>
+      <div class="bar"><div style="width:${c.progress*100}%"></div></div>
       <div class="barmeta sans"><span>Matures ${fmtDate(c.maturityDate)}</span><span>${formatMoney(c.maturityValue)} at maturity</span></div>
     ` : ""}
   </div>`;
@@ -282,13 +412,14 @@ function renderWealthCard(c){
 
 function renderLoanCard(c){
   const meta = LOAN_META[c.loan.type];
+  const isBorrow = c.loan.type === "BORROW";
+  const valueColor = c.settled ? "var(--muted)" : (isBorrow ? "var(--danger)" : "var(--accent)");
   const reps = c.loan.repayments||[];
   return `
   <div class="card">
-    <div class="stripe" style="background:${meta.color}"></div>
     <div class="row-top">
-      <div style="display:flex;gap:8px;align-items:flex-start;">
-        <span style="color:${meta.color};margin-top:1px;">${LOAN_ICON[c.loan.type]}</span>
+      <div style="display:flex;gap:11px;align-items:flex-start;">
+        <span class="iconbadge ${isBorrow?'danger':''}">${LOAN_ICON[c.loan.type]}</span>
         <div>
           <div class="row-name sans">${escapeHtml(c.loan.person)}</div>
           <div class="row-meta sans">${meta.label}${c.loan.interestType!=='none' ? ' · '+c.loan.rate+'% p.a.' : ' · no interest'}</div>
@@ -297,89 +428,147 @@ function renderLoanCard(c){
       <div style="display:flex;gap:2px;">
         <button class="iconbtn" data-action="edit-loan" data-id="${c.loan.id}">${ICONS.pencil}</button>
         ${confirmDelete && confirmDelete.kind==='loan' && confirmDelete.id===c.loan.id ? `
-          <button class="iconbtn" data-action="confirm-delete-loan" data-id="${c.loan.id}" style="color:#c0392b">${ICONS.check}</button>
+          <button class="iconbtn" data-action="confirm-delete-loan" data-id="${c.loan.id}" style="color:var(--danger)">${ICONS.check}</button>
           <button class="iconbtn" data-action="cancel-delete">${ICONS.x}</button>
         ` : `<button class="iconbtn" data-action="ask-delete-loan" data-id="${c.loan.id}">${ICONS.trash}</button>`}
       </div>
     </div>
     <div class="valuewrap">
       <div>
-        <div class="value mono" style="color:${c.settled?'var(--muted)':meta.color}">${formatMoney(c.outstanding)}</div>
+        <div class="value mono" style="color:${valueColor}">${formatMoney(c.outstanding)}</div>
         <div class="gain sans">${c.settled ? "Settled in full" : "of "+formatMoney(c.totalOwed)+" owed"}</div>
       </div>
-      ${c.settled ? `<span class="badge sans" style="background:#eee;color:var(--muted)">Settled</span>` : ""}
+      ${c.settled ? `<span class="badge sans" style="background:var(--line);color:var(--muted)">Settled</span>` : ""}
     </div>
-    ${reps.length ? `
-      <div class="replist">
-        ${reps.map(r=>`<div class="repitem sans"><span>${fmtDate(new Date(r.date))}</span><span>${formatMoney(r.amount)}</span></div>`).join("")}
-      </div>
-    ` : ""}
+    ${reps.length ? `<div class="replist">${reps.map(r=>`<div class="repitem sans"><span>${fmtDate(new Date(r.date))}</span><span>${formatMoney(r.amount)}</span></div>`).join("")}</div>` : ""}
     ${!c.settled ? `<button class="miniadd sans" data-action="open-repay" data-id="${c.loan.id}">+ Add repayment</button>` : ""}
   </div>`;
 }
 
-function escapeHtml(s){ const d=document.createElement("div"); d.innerText=s; return d.innerHTML; }
+function applyFilters(wealth){
+  return wealth.filter(c =>
+    (filterState.type==="ALL" || c.acc.type===filterState.type) &&
+    (filterState.bank==="ALL" || c.acc.bank===filterState.bank)
+  );
+}
+
+function renderWealthSection(wealthAll){
+  if(wealthAll.length===0) return `<div class="empty sans">No FD, RD, savings, or other assets yet. Add one above.</div>`;
+  const wealth = applyFilters(wealthAll);
+  if(wealth.length===0) return `<div class="empty sans">No accounts match these filters. <button class="miniadd sans" data-action="clear-filters" style="margin-top:10px;">Clear filters</button></div>`;
+  if(groupMode === "type"){
+    return wealth.slice().sort((a,b)=> new Date(a.acc.startDate||a.acc.asOfDate) - new Date(b.acc.startDate||b.acc.asOfDate)).map(renderWealthCard).join("");
+  }
+  // group by bank
+  const groups = {};
+  wealth.forEach(c=>{ const key = c.acc.bank || "Unspecified"; (groups[key] = groups[key]||[]).push(c); });
+  return Object.keys(groups).sort().map(bank=>{
+    const items = groups[bank];
+    const subtotal = items.reduce((s,c)=>s+c.current,0);
+    return `<div class="bankhead sans"><span>${escapeHtml(bank)}</span><span class="mono">${formatMoney(subtotal)}</span></div>` +
+      items.sort((a,b)=> new Date(a.acc.startDate||a.acc.asOfDate) - new Date(b.acc.startDate||b.acc.asOfDate)).map(renderWealthCard).join("");
+  }).join("");
+}
 
 function render(){
   const {wealth, loans} = computeAll();
   const wealthTotal = wealth.reduce((s,c)=>s+c.current,0);
+  const wealthPrincipal = wealth.reduce((s,c)=>s+c.base,0);
+  const wealthInterest = wealth.reduce((s,c)=>s+(c.current-c.base),0);
   const lentTotal = loans.filter(l=>l.loan.type==="LEND").reduce((s,c)=>s+c.outstanding,0);
   const borrowedTotal = loans.filter(l=>l.loan.type==="BORROW").reduce((s,c)=>s+c.outstanding,0);
   const netWorth = wealthTotal + lentTotal - borrowedTotal;
-
   const byType = {};
   wealth.forEach(c=>{ byType[c.acc.type] = (byType[c.acc.type]||0)+c.current; });
+
+  const theme = document.body.getAttribute("data-theme") || "light";
 
   const app = document.getElementById("app");
   app.innerHTML = `
     <div class="wrap">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <h1>Ledger</h1>
-        <span class="eyebrow sans">offline</span>
+      <div class="headrow">
+        <div class="brand"><img src="./icon-192.png" alt="My Wealth"/><h1>${APP_NAME}</h1></div>
+        <div class="headicons">
+          <button class="iconbtn" data-action="open-backup" title="Backup">${ICONS.cloud}</button>
+          <button class="iconbtn" data-action="toggle-theme" title="Theme">${theme==="dark"?ICONS.sun:ICONS.moon}</button>
+        </div>
       </div>
       <div class="sub sans">Wealth, lending, and what you owe — all in one place.</div>
 
       <div class="card">
-        <div class="stripe" style="background:var(--rd)"></div>
         <div class="eyebrow sans">Net worth</div>
-        <div class="big mono" style="${netWorth<0?'color:var(--borrow)':''}">${formatMoney(netWorth)}</div>
-        <div class="sans" style="display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--fd)">${ICONS.trend} updating live</div>
+        <div class="big mono ${netWorth<0?'neg':''}">${formatMoney(netWorth)}</div>
+        <div class="sans" style="display:flex;align-items:center;gap:5px;margin-top:8px;font-size:12px;color:var(--muted);font-weight:600;">${ICONS.trend} updating live</div>
         <div class="chips">
-          ${byType.FD ? renderChip("var(--fd)","FD · "+formatMoney(byType.FD)) : ""}
-          ${byType.RD ? renderChip("var(--rd)","RD · "+formatMoney(byType.RD)) : ""}
-          ${byType.SAVINGS ? renderChip("var(--sav)","SAV · "+formatMoney(byType.SAVINGS)) : ""}
-          ${lentTotal ? renderChip("var(--lend)","Lent · "+formatMoney(lentTotal)) : ""}
-          ${borrowedTotal ? renderChip("var(--borrow)","Owed · "+formatMoney(borrowedTotal)) : ""}
+          ${byType.FD ? renderChip("var(--ink)","FD · "+formatMoney(byType.FD)) : ""}
+          ${byType.RD ? renderChip("var(--ink)","RD · "+formatMoney(byType.RD)) : ""}
+          ${byType.SAVINGS ? renderChip("var(--ink)","SAV · "+formatMoney(byType.SAVINGS)) : ""}
+          ${byType.OTHER ? renderChip("var(--ink)","Other · "+formatMoney(byType.OTHER)) : ""}
+          ${lentTotal ? renderChip("var(--accent)","Lending · "+formatMoney(lentTotal)) : ""}
+          ${borrowedTotal ? renderChip("var(--danger)","Borrowing · "+formatMoney(borrowedTotal)) : ""}
+        </div>
+        <div class="statrow">
+          <div class="statitem">
+            <div class="statnum mono">${formatMoney(wealthPrincipal)}</div>
+            <div class="statlabel">Principal</div>
+          </div>
+          <div class="statitem">
+            <div class="statnum mono" style="color:var(--accent)">${formatMoney(wealthInterest, true)}</div>
+            <div class="statlabel">Interest earned</div>
+          </div>
+          <div class="statitem">
+            <div class="statnum mono">${wealth.length}</div>
+            <div class="statlabel">Accounts</div>
+          </div>
         </div>
       </div>
 
-      <div class="grid5">
-        <div class="addbtn" data-action="add-account" data-type="FD" style="color:var(--fd)">${ICONS.landmark}<span class="sans">FD</span></div>
-        <div class="addbtn" data-action="add-account" data-type="RD" style="color:var(--rd)">${ICONS.piggy}<span class="sans">RD</span></div>
-        <div class="addbtn" data-action="add-account" data-type="SAVINGS" style="color:var(--sav)">${ICONS.wallet}<span class="sans">Savings</span></div>
+      <div class="grid4">
+        <div class="addbtn" data-action="add-account" data-type="FD"><span class="badgeicon">${ICONS.landmark}</span><span class="sans">FD</span></div>
+        <div class="addbtn" data-action="add-account" data-type="RD"><span class="badgeicon">${ICONS.piggy}</span><span class="sans">RD</span></div>
+        <div class="addbtn" data-action="add-account" data-type="SAVINGS"><span class="badgeicon">${ICONS.wallet}</span><span class="sans">Savings</span></div>
+        <div class="addbtn" data-action="add-account" data-type="OTHER"><span class="badgeicon">${ICONS.box}</span><span class="sans">Other</span></div>
       </div>
-      <div class="grid5" style="grid-template-columns:repeat(2,1fr);">
-        <div class="addbtn" data-action="add-loan" data-type="LEND" style="color:var(--lend)">${ICONS.handOut}<span class="sans">Money Lent</span></div>
-        <div class="addbtn" data-action="add-loan" data-type="BORROW" style="color:var(--borrow)">${ICONS.handIn}<span class="sans">Money Borrowed</span></div>
+      <div class="grid2">
+        <div class="addbtn" data-action="add-loan" data-type="LEND"><span class="badgeicon">${ICONS.handOut}</span><span class="sans">Lending</span></div>
+        <div class="addbtn danger" data-action="add-loan" data-type="BORROW"><span class="badgeicon">${ICONS.handIn}</span><span class="sans">Borrowing</span></div>
       </div>
 
-      <div class="section-title sans">Accounts</div>
-      ${wealth.length===0 ? `<div class="empty sans">No FD, RD, or savings accounts yet. Add one above.</div>` :
-        wealth.slice().sort((a,b)=> new Date(a.acc.startDate||a.acc.asOfDate) - new Date(b.acc.startDate||b.acc.asOfDate)).map(renderWealthCard).join("")}
+      <div class="section-title sans">
+        <span>Accounts</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div class="tabs">
+            <button class="tab ${groupMode==='type'?'active':''}" data-action="group-type">By type</button>
+            <button class="tab ${groupMode==='bank'?'active':''}" data-action="group-bank">By bank</button>
+          </div>
+          <button class="iconbtn" data-action="open-filter" title="Filter" style="position:relative;${filtersActive()?'color:var(--accent);':''}">
+            ${ICONS.filter}${filtersActive() ? `<span style="position:absolute;top:2px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--accent);"></span>` : ""}
+          </button>
+        </div>
+      </div>
+      ${filtersActive() ? `
+        <div class="chips" style="margin:-2px 0 10px;">
+          ${filterState.type!=="ALL" ? renderChip("var(--accent)", (WEALTH_META[filterState.type]?WEALTH_META[filterState.type].short:filterState.type)) : ""}
+          ${filterState.bank!=="ALL" ? renderChip("var(--accent)", escapeHtml(filterState.bank)) : ""}
+          <button class="miniadd sans" data-action="clear-filters" style="margin-top:0;">Clear filters</button>
+        </div>
+      ` : ""}
+      ${renderWealthSection(wealth)}
 
-      <div class="section-title sans">Lending &amp; Borrowing</div>
+      <div class="section-title sans"><span>Lending &amp; Borrowing</span></div>
       ${loans.length===0 ? `<div class="empty sans">Nothing tracked yet. Add money you've lent or borrowed above.</div>` :
         loans.slice().sort((a,b)=> new Date(a.loan.startDate)-new Date(b.loan.startDate)).map(renderLoanCard).join("")}
 
       <div class="footnote sans">
         Estimates use standard interest formulas and update continuously. Actual amounts may differ slightly from real bank crediting or informal agreements.
-        All data stays on this device — nothing is uploaded anywhere.
+        All data stays on this device — nothing is uploaded anywhere unless you choose to back it up.
       </div>
     </div>
     ${modal ? renderModal() : ""}
     ${toast ? `<div class="toast sans">${toast}</div>` : ""}
   `;
   attachModalHandlers();
+  if(toast){ setTimeout(()=>{ toast=null; render(); }, 3200); }
 }
 
 /* ---------------- modal rendering ---------------- */
@@ -387,7 +576,42 @@ function renderModal(){
   if(modal.kind === "account") return renderAccountForm();
   if(modal.kind === "loan") return renderLoanForm();
   if(modal.kind === "repay") return renderRepayForm();
+  if(modal.kind === "backup") return renderBackupSheet();
+  if(modal.kind === "filter") return renderFilterSheet();
   return "";
+}
+
+function renderFilterSheet(){
+  const banks = Array.from(new Set(state.accounts.map(a=>a.bank).filter(Boolean))).sort();
+  return `
+  <div class="overlay"><div class="scrim" data-action="close-modal"></div>
+    <div class="sheet">
+      <div class="sheetheader"><h2>Filter accounts</h2>
+        <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
+      <div class="field">
+        <label>Account type</label>
+        <select id="filter-type-select">
+          <option value="ALL" ${filterState.type==="ALL"?"selected":""}>All types</option>
+          <option value="FD" ${filterState.type==="FD"?"selected":""}>Fixed Deposit</option>
+          <option value="RD" ${filterState.type==="RD"?"selected":""}>Recurring Deposit</option>
+          <option value="SAVINGS" ${filterState.type==="SAVINGS"?"selected":""}>Savings Account</option>
+          <option value="OTHER" ${filterState.type==="OTHER"?"selected":""}>Other Asset</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Bank / institution</label>
+        <select id="filter-bank-select">
+          <option value="ALL" ${filterState.bank==="ALL"?"selected":""}>All banks</option>
+          ${banks.map(b=>`<option value="${escapeHtml(b)}" ${filterState.bank===b?"selected":""}>${escapeHtml(b)}</option>`).join("")}
+        </select>
+      </div>
+      ${banks.length===0 ? `<div class="helptext sans">Add a bank name to your accounts to filter by bank.</div>` : ""}
+      <div class="backuprow">
+        <button class="btn2" data-action="clear-filters">Clear filters</button>
+        <button class="btn2 primary" data-action="close-modal">Done</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function renderAccountForm(){
@@ -395,25 +619,26 @@ function renderAccountForm(){
   const existing = modal.id ? state.accounts.find(a=>a.id===modal.id) : null;
   const meta = WEALTH_META[type];
   const today = new Date().toISOString().slice(0,10);
-  const amountLabel = type==="RD" ? "Monthly deposit" : type==="SAVINGS" ? "Current balance" : "Principal amount";
-  const dateLabel = type==="SAVINGS" ? "Balance as of" : "Start date";
   const amountVal = existing ? (existing.principal ?? existing.monthlyDeposit ?? existing.balance ?? "") : "";
   const dateVal = existing ? (existing.startDate || existing.asOfDate) : today;
   const years = existing ? Math.floor((existing.tenureMonths||0)/12) : 1;
   const monthsV = existing ? (existing.tenureMonths||0)%12 : 0;
   const compoundingVal = existing ? existing.compounding : 4;
+  const isTenureType = type==="FD" || type==="RD";
+  const rateOptional = type==="OTHER";
 
   return `
   <div class="overlay"><div class="scrim" data-action="close-modal"></div>
     <div class="sheet">
-      <div class="sheetheader"><h2 style="color:${meta.color}">${existing?"Edit":"Add"} ${meta.label}</h2>
+      <div class="sheetheader"><h2>${existing?"Edit":"Add"} ${meta.label}</h2>
         <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
       <form id="account-form">
-        <div class="field"><label>Account / bank name</label><input name="name" required value="${existing?escapeHtml(existing.name):""}" placeholder="e.g. HDFC Bank FD"/></div>
-        <div class="field"><label>${amountLabel}</label><input name="amount" type="number" step="0.01" required value="${amountVal}" class="mono" placeholder="₹"/></div>
-        <div class="field"><label>Interest rate (% per annum)</label><input name="rate" type="number" step="0.01" required value="${existing?existing.rate:""}" class="mono" placeholder="e.g. 7.1"/></div>
-        <div class="field"><label>${dateLabel}</label><input name="date" type="date" required value="${dateVal}"/></div>
-        ${type!=="SAVINGS" ? `
+        <div class="field"><label>${meta.bankLabel}</label><input name="bank" required value="${existing?escapeHtml(existing.bank):""}" placeholder="e.g. HDFC Bank"/></div>
+        <div class="field"><label>Nickname / label</label><input name="name" required value="${existing?escapeHtml(existing.name):""}" placeholder="e.g. Emergency fund FD"/></div>
+        <div class="field"><label>${meta.amountLabel}</label><input name="amount" type="number" step="0.01" required value="${amountVal}" class="mono" placeholder="₹"/></div>
+        <div class="field"><label>Interest / growth rate (% per annum)${rateOptional?" — 0 if none":""}</label><input name="rate" type="number" step="0.01" ${rateOptional?"":"required"} value="${existing?existing.rate:""}" class="mono" placeholder="e.g. 7.1"/></div>
+        <div class="field"><label>${meta.dateLabel}</label><input name="date" type="date" required value="${dateVal}"/></div>
+        ${isTenureType ? `
         <div class="field"><label>Tenure</label>
           <div class="tenurow">
             <input name="years" type="number" min="0" value="${years}" class="mono" placeholder="Years"/>
@@ -424,7 +649,7 @@ function renderAccountForm(){
           <select name="compounding">${FREQ_OPTIONS.map(f=>`<option value="${f.v}" ${Number(compoundingVal)===f.v?"selected":""}>${f.label}</option>`).join("")}</select>
         </div>
         <div class="err sans" id="form-err"></div>
-        <button type="submit" class="savebtn sans" style="background:${meta.color}">${existing?"Save changes":"Add account"}</button>
+        <button type="submit" class="savebtn sans">${existing?"Save changes":"Add account"}</button>
       </form>
     </div>
   </div>`;
@@ -439,7 +664,7 @@ function renderLoanForm(){
   return `
   <div class="overlay"><div class="scrim" data-action="close-modal"></div>
     <div class="sheet">
-      <div class="sheetheader"><h2 style="color:${meta.color}">${existing?"Edit":"Add"} ${meta.label}</h2>
+      <div class="sheetheader"><h2>${existing?"Edit":"Add"} ${meta.label}</h2>
         <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
       <form id="loan-form">
         <div class="field"><label>${type==="LEND"?"Who did you lend to":"Who did you borrow from"}</label>
@@ -462,7 +687,7 @@ function renderLoanForm(){
         </div>
         <div class="field"><label>Notes (optional)</label><input name="notes" value="${existing&&existing.notes?escapeHtml(existing.notes):""}" placeholder="e.g. for medical expense"/></div>
         <div class="err sans" id="form-err"></div>
-        <button type="submit" class="savebtn sans" style="background:${meta.color}">${existing?"Save changes":"Add"}</button>
+        <button type="submit" class="savebtn sans">${existing?"Save changes":"Add"}</button>
       </form>
     </div>
   </div>`;
@@ -470,29 +695,65 @@ function renderLoanForm(){
 
 function renderRepayForm(){
   const loan = state.loans.find(l=>l.id===modal.id);
-  const meta = LOAN_META[loan.type];
   const today = new Date().toISOString().slice(0,10);
   return `
   <div class="overlay"><div class="scrim" data-action="close-modal"></div>
     <div class="sheet">
-      <div class="sheetheader"><h2 style="color:${meta.color}">Add repayment</h2>
+      <div class="sheetheader"><h2>Add repayment</h2>
         <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
       <div class="sub sans" style="margin-bottom:14px;">${loan.type==="LEND"?"Record what "+escapeHtml(loan.person)+" paid back to you.":"Record what you paid back to "+escapeHtml(loan.person)+"."}</div>
       <form id="repay-form">
         <div class="field"><label>Amount</label><input name="amount" type="number" step="0.01" required class="mono" placeholder="₹"/></div>
         <div class="field"><label>Date</label><input name="date" type="date" required value="${today}"/></div>
         <div class="err sans" id="form-err"></div>
-        <button type="submit" class="savebtn sans" style="background:${meta.color}">Add repayment</button>
+        <button type="submit" class="savebtn sans">Add repayment</button>
       </form>
+    </div>
+  </div>`;
+}
+
+function renderBackupSheet(){
+  return `
+  <div class="overlay"><div class="scrim" data-action="close-modal"></div>
+    <div class="sheet">
+      <div class="sheetheader"><h2>Backup &amp; Restore</h2>
+        <button class="closebtn" data-action="close-modal">${ICONS.x}</button></div>
+
+      <div class="backupsec">
+        <div class="row-name sans">Back up your data</div>
+        <div class="helptext sans">Save a copy of everything as a file. Share it to your email app to keep an offsite copy, or just download it.</div>
+        <div class="backuprow">
+          <button class="btn2 primary" data-action="share-backup">${ICONS.share} Share (email etc.)</button>
+          <button class="btn2" data-action="download-backup">${ICONS.download} Download file</button>
+        </div>
+      </div>
+
+      <div class="backupsec">
+        <div class="row-name sans">Restore from a backup</div>
+        <div class="helptext sans">Choose a previously saved My Wealth backup file (.json).</div>
+        <div class="backuprow">
+          <button class="btn2" data-action="pick-import-file">${ICONS.upload} Choose backup file</button>
+        </div>
+        <input type="file" id="import-file-input" accept="application/json" style="display:none" />
+        ${importError ? `<div class="err sans">${importError}</div>` : ""}
+        ${importPreview ? `
+          <div class="filesummary sans">
+            Found <strong>${importPreview.accounts.length}</strong> account(s) and <strong>${importPreview.loans.length}</strong> lending record(s)
+            ${importPreview.exportedAt ? " from "+fmtDate(new Date(importPreview.exportedAt)) : ""}.
+          </div>
+          <div class="backuprow">
+            <button class="btn2" data-action="import-merge">Merge into existing</button>
+            <button class="btn2 primary" data-action="import-replace">Replace all data</button>
+          </div>
+        ` : ""}
+      </div>
     </div>
   </div>`;
 }
 
 /* ---------------- event delegation ---------------- */
 function attachModalHandlers(){
-  document.querySelectorAll("[data-action]").forEach(el=>{
-    el.addEventListener("click", onAction);
-  });
+  document.querySelectorAll("[data-action]").forEach(el=>{ el.addEventListener("click", onAction); });
   const accForm = document.getElementById("account-form");
   if(accForm) accForm.addEventListener("submit", onAccountSubmit);
   const loanForm = document.getElementById("loan-form");
@@ -506,6 +767,12 @@ function attachModalHandlers(){
   }
   const repayForm = document.getElementById("repay-form");
   if(repayForm) repayForm.addEventListener("submit", onRepaySubmit);
+  const importInput = document.getElementById("import-file-input");
+  if(importInput) importInput.addEventListener("change", (e)=>{ if(e.target.files[0]) handleImportFile(e.target.files[0]); });
+  const filterTypeSel = document.getElementById("filter-type-select");
+  if(filterTypeSel) filterTypeSel.addEventListener("change", (e)=> setFilterType(e.target.value));
+  const filterBankSel = document.getElementById("filter-bank-select");
+  if(filterBankSel) filterBankSel.addEventListener("change", (e)=> setFilterBank(e.target.value));
 }
 
 function onAction(e){
@@ -524,31 +791,45 @@ function onAction(e){
   else if(action==="cancel-delete"){ confirmDelete=null; render(); }
   else if(action==="open-repay") openRepay(id);
   else if(action==="close-modal") closeModal();
+  else if(action==="toggle-theme") toggleTheme();
+  else if(action==="group-type") setGroupMode("type");
+  else if(action==="group-bank") setGroupMode("bank");
+  else if(action==="open-backup") openBackup();
+  else if(action==="download-backup") downloadBackup();
+  else if(action==="share-backup") shareBackup();
+  else if(action==="pick-import-file") document.getElementById("import-file-input").click();
+  else if(action==="import-merge") confirmImport("merge");
+  else if(action==="import-replace") confirmImport("replace");
+  else if(action==="open-filter"){ modal = {kind:"filter"}; render(); }
+  else if(action==="clear-filters") clearFilters();
 }
 
 function onAccountSubmit(e){
   e.preventDefault();
   const f = new FormData(e.target);
+  const bank = (f.get("bank")||"").trim();
   const name = (f.get("name")||"").trim();
   const amount = parseFloat(f.get("amount"));
-  const rate = parseFloat(f.get("rate"));
+  const rate = parseFloat(f.get("rate")||0);
   const date = f.get("date");
   const compounding = Number(f.get("compounding"));
   const errEl = document.getElementById("form-err");
-  if(!name){ errEl.textContent="Give this account a name."; return; }
-  if(!amount || amount<=0){ errEl.textContent="Enter a valid amount."; return; }
-  if(!rate || rate<=0){ errEl.textContent="Enter a valid interest rate."; return; }
-  if(!date){ errEl.textContent="Pick a date."; return; }
   const type = modal.type;
+  if(!bank){ errEl.textContent="Enter the bank or institution."; return; }
+  if(!name){ errEl.textContent="Give this account a nickname."; return; }
+  if(!amount || amount<=0){ errEl.textContent="Enter a valid amount."; return; }
+  if(type!=="OTHER" && (!rate || rate<=0)){ errEl.textContent="Enter a valid interest rate."; return; }
+  if(rate<0){ errEl.textContent="Rate can't be negative."; return; }
+  if(!date){ errEl.textContent="Pick a date."; return; }
   let data;
-  if(type==="SAVINGS"){
-    data = {type, name, balance:amount, rate, asOfDate:date, compounding};
+  if(type==="SAVINGS" || type==="OTHER"){
+    data = {type, bank, name, balance:amount, rate, asOfDate:date, compounding};
   } else {
     const years = parseInt(f.get("years")||0);
     const months = parseInt(f.get("months")||0);
     const tenureMonths = years*12+months;
     if(tenureMonths<=0){ errEl.textContent="Tenure must be more than 0."; return; }
-    data = {type, name, [type==="RD"?"monthlyDeposit":"principal"]:amount, rate, startDate:date, tenureMonths, compounding};
+    data = {type, bank, name, [type==="RD"?"monthlyDeposit":"principal"]:amount, rate, startDate:date, tenureMonths, compounding};
   }
   saveAccountForm(data, modal.id);
 }

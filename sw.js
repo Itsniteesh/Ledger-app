@@ -1,5 +1,5 @@
-const CACHE = "ledger-cache-v1";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "my-wealth-cache-v2";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-96.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
